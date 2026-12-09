@@ -9,20 +9,28 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    # Executa apenas em dias múltiplos de 3 (ex.: dia 3, 6, 9, 12...) ou quando disparado manualmente
-    if: github.event_name == 'workflow_dispatch' || (github.event.schedule && (github.run_number % 3 == 0 || format(github.event.scheduled_at, 'dd') % 3 == 0))
     steps:
       - name: Ping /api/health endpoint
         env:
           APP_URL: ${{ secrets.APP_URL }}
           HEALTH_CHECK_SECRET: ${{ secrets.HEALTH_CHECK_SECRET }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          # Em execuções agendadas (cron), executa apenas a cada 3 dias (dia do ano % 3 == 0).
+          # Em disparos manuais (workflow_dispatch), executa sempre.
+          if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            DAY_OF_YEAR=$(date -u +%-j)
+            if [ $((DAY_OF_YEAR % 3)) -ne 0 ]; then
+              echo "Hoje (dia do ano $DAY_OF_YEAR) não é múltiplo de 3. Pulando ping."
+              exit 0
+            fi
+          fi
+
           if [ -z "$APP_URL" ]; then
             echo "Erro: secret APP_URL não configurada."
             exit 1
           fi
 
-          # Remove barra final duplicada, caso exista
           BASE_URL="${APP_URL%/}"
 
           if [ -n "$HEALTH_CHECK_SECRET" ]; then
