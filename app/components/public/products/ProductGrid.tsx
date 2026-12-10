@@ -48,13 +48,13 @@ const ProductGrid = ({ products, categories }: ProductsGridProps) => {
             return (
               <motion.div
               key={product.id}
-              className="group bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              className="group overflow-hidden bg-white rounded-lg shadow-xs"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.4 }}
             >
-              <ProductCard product={product} />
+              <ProductCard product={product} showSizes={true}/>
               
             </motion.div>
             )

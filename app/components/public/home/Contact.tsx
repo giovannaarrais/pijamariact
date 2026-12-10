@@ -14,11 +14,11 @@ const Contact = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex gap-10 items-center justify-center"
+          className="flex gap-10 items-center justify-between flex-wrap"
         >
           
          <div>
-           <h2 className="font-heading text-3xl sm:text-4xl text-foreground mb-3">
+           <h2 className="font-heading text-3xl sm:text-4xl text-foreground mb-3 font-secondary">
             Fale Conosco
           </h2>
           <div className="w-16 h-0.5 bg-primary mx-auto mb-6" />

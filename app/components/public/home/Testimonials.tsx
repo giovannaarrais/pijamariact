@@ -49,7 +49,7 @@ const Testimonials = ({ testimonials }: TestimonialsProps) => {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="font-heading text-3xl sm:text-4xl text-foreground mb-3">
+          <h2 className="font-heading text-3xl sm:text-4xl text-foreground mb-3  font-secondary">
             O Que Nossas Clientes Dizem
           </h2>
           <div className="w-16 h-0.5 bg-primary mx-auto" />

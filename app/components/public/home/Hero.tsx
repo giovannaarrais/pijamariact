@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 const Hero = () => {
   return (
-    <section id="inicio" className="relative py-18 flex items-center justify-center overflow-hidden">
+    <section id="inicio" className="relative sm:py-18 py-10 flex items-center justify-center overflow-hidden">
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(assets/hero-bg.jpg)` }}
@@ -21,7 +21,7 @@ const Hero = () => {
           transition={{ duration: 0.8, ease: "easeOut" }}
         />
         <motion.p
-          className="font-body text-lg sm:text-xl tracking-[0.3em] uppercase text-card mb-1"
+          className="font-body text-md sm:text-xl tracking-[0.3em] uppercase text-card mb-1"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.6 }}

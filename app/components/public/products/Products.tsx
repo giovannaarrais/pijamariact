@@ -41,7 +41,7 @@ const Products = ({ products }: ProductsGridProps) => {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="font-heading text-3xl sm:text-4xl text-foreground mb-3">
+          <h2 className="font-heading text-3xl sm:text-4xl text-foreground mb-3 font-secondary">
             Nosso Catálogo
           </h2>
           <div className="w-16 h-0.5 bg-primary mx-auto mb-4" />
@@ -83,13 +83,13 @@ const Products = ({ products }: ProductsGridProps) => {
                 <SwiperSlide>
                   <motion.div
                     key={product.id}
-                    className="group bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                    className="group overflow-hidden  bg-white rounded-lg shadow-xs"
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1, duration: 0.4 }}
                   >
-                    <ProductCard product={product} />
+                    <ProductCard product={product} showSizes={false}/>
                   </motion.div>
                 </SwiperSlide>
               )
