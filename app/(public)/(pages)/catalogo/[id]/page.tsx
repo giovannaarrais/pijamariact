@@ -5,26 +5,54 @@ import { Shirt } from "lucide-react";
 import Container from "@/app/components/public/Container";
 import ProductDetails from "@/app/components/public/products/ProductDetails";
 import type { Metadata } from "next";
+import { getProductById } from "@/services/products";
 
 interface ProductDetailsPageProps {
     params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({ params }: ProductDetailsPageProps): Promise<Metadata> {
-    const { id } = await params;
-    const product = await findProductById(id);
 
-    if (!product) {
-        return {
-            title: "Produto não encontrado | Pijamaria",
-            description: "O produto que você está procurando não foi encontrado.",
-        };
-    }
+export async function generateMetadata(
+  { params }: { params: { id: string } }
+): Promise<Metadata> {
 
+  const product = await getProductById(params.id);
+
+  if (!product) {
     return {
-        title: `${product.name} | Pijamaria`,
-        description: product.description ?? `Confira o produto ${product.name} em nossa loja.`,
+      title: "Produto não encontrado",
     };
+  }
+
+  const firstImage = product.imageUrl
+    ? product.imageUrl.split(",")[0].trim()
+    : "";
+
+  return {
+    title: product.name,
+    description: product.description ?? "",
+
+    openGraph: {
+      title: product.name,
+      description: product.description ?? "",
+      url: `https://pijamariact.vercel.app/catalogo/${product.id}`,
+      images: [
+        {
+          url: firstImage,
+          width: 1200,
+          height: 630,
+          alt: product.name,
+        },
+      ],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description: product.description ?? "",
+      images: [firstImage],
+    },
+  };
 }
 
 export default async function ProductDetailsPage({ params }: ProductDetailsPageProps) {

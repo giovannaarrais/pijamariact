@@ -15,6 +15,7 @@ import {
     ShieldCheck,
     Shirt,
     ShoppingBag,
+    ShoppingBagIcon,
     Sparkles,
     Truck,
     XCircle,
@@ -28,6 +29,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/thumbs";
 import "swiper/css/free-mode";
+import Link from "next/link";
 
 interface ProductDetailsProps {
     product: ProductWithCategory;
@@ -42,7 +44,21 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         product.pricePromotional
     );
 
-    const message = `Olá! Vi o produto *${product.name}* no catálogo e gostaria de saber mais!`;
+    const productUrl = `https://pijamariact.vercel.app/catalogo/${product.id}`;
+
+    const price = hasPromotion && promotionalPrice
+    ? formatPrice(promotionalPrice)
+    : formatPrice(product.price);
+
+    const message = `Olá, PijamariaCT!
+Tenho interesse no produto: 
+*${product.name}*
+
+Informações:
+• Valor: ${price}
+• Link: ${productUrl}
+
+Gostaria de mais informações sobre tamanhos e formas de pagamento.`;
     // 984940710
     const whatsappLink = `https://wa.me/+5561995610437?text=${encodeURIComponent(message)}`;
 
@@ -144,10 +160,11 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                         </div>
 
                         {product.active && product.stock ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-body font-medium text-foreground bg-card border border-primary/50 px-3.5 py-1.5 rounded-full shadow-2xs">
-                                <CheckCircle size={13} className="text-primary" />
-                                Disponível
-                            </span>
+                            <Link href={whatsappLink} target="_blank" rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-sm font-body font-medium text-foreground bg-primary border px-3.5 py-1.5 rounded-full shadow-2xs">
+                                <ShoppingBagIcon size={15} />
+                                Realizar pedido
+                            </Link>
                         ) : (
                             <span className="inline-flex items-center gap-1.5 text-xs font-body font-medium text-destructive bg-destructive/10 border border-destructive/30 px-3.5 py-1.5 rounded-full">
                                 <XCircle size={13} />
@@ -242,10 +259,10 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                             href={whatsappLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex w-full items-center justify-center gap-3 bg-primary text-primary-foreground font-body font-bold text-sm uppercase tracking-wider px-8 py-4 rounded-full hover:opacity-90 active:scale-[0.99] transition-all duration-200 shadow-md hover:shadow-lg"
+                            className="inline-flex w-full items-center justify-center gap-3 bg-primary text-primary-foreground font-body text-md font-semibold tracking-wider px-8 py-4 rounded-full hover:opacity-90 active:scale-[0.99] transition-all duration-200 shadow-md hover:shadow-lg"
                         >
-                            Quero este produto
                             <ShoppingBag size={18} />
+                            Realizar pedido
                         </a>
                     </div>
                 </motion.div>
