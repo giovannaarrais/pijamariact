@@ -5,6 +5,7 @@ export const feedbackFormSchema = z.object({
     message: z.string().min(5, "Mensagem deve ter pelo menos 5 caracteres").max(800, "Mensagem deve ter no maximo 800 caracteres"),
     rating: z.coerce.number().int("Informe um numero inteiro").min(1, "Avaliacao minima e 1").max(5, "Avaliacao maxima e 5"),
     active: z.boolean(),
+    featured: z.boolean().default(false),
 });
 
 export const feedbackUpdateSchema = feedbackFormSchema.extend({

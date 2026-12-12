@@ -27,6 +27,7 @@ const testimonials = [
 ];
 
 interface Testimonial {
+  id?: string;
   name: string;
   message: string;
   rating: number;
@@ -61,7 +62,7 @@ const Testimonials = ({ testimonials }: TestimonialsProps) => {
             spaceBetween={50}
             slidesPerView={1}
             speed={1000}
-            loop={true}
+            loop={testimonials.length > 1}
             navigation={true}
             modules={[Navigation]}
             autoplay={{
@@ -79,9 +80,8 @@ const Testimonials = ({ testimonials }: TestimonialsProps) => {
           >
 
           {testimonials.map((t, i) => (
-            <SwiperSlide>
+            <SwiperSlide key={t.id ?? `${t.name}-${i}`}>
               <motion.div
-                key={t.name}
                 className="bg-background rounded-xl p-6 shadow-sm border border-border min-h-[210px]"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}

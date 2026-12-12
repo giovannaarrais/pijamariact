@@ -40,6 +40,7 @@ export function FeedbackForm({ feedback }: FeedbackFormProps) {
             message: feedback?.message ?? "",
             rating: feedback?.rating ?? 5,
             active: feedback?.active ?? true,
+            featured: feedback?.featured ?? false,
         },
     });
 
@@ -60,6 +61,7 @@ export function FeedbackForm({ feedback }: FeedbackFormProps) {
                     message: "",
                     rating: 5,
                     active: true,
+                    featured: false,
                 });
             }
 
@@ -87,45 +89,94 @@ export function FeedbackForm({ feedback }: FeedbackFormProps) {
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
-                        <div className="relative">
-                            {errors.name && <ErrorInput message={errors.name.message} />}
-                            <Input id="name" placeholder="Nome do cliente" {...register("name")} />
+                        <div className="space-y-1.5">
+                            <label htmlFor="name" className="block text-sm font-medium text-foreground">
+                                Nome do cliente
+                            </label>
+                            <div className="relative">
+                                {errors.name && <ErrorInput message={errors.name.message} />}
+                                <Input id="name" placeholder="Nome do cliente" {...register("name")} />
+                            </div>
                         </div>
 
-                        <div className="relative">
-                            {errors.rating && <ErrorInput message={errors.rating.message} />}
-                            <Input id="rating" type="number" min="1" max="5" placeholder="Avaliacao" {...register("rating", { valueAsNumber: true })} />
+                        <div className="space-y-1.5">
+                            <label htmlFor="rating" className="block text-sm font-medium text-foreground">
+                                Avaliação (1 a 5)
+                            </label>
+                            <div className="relative">
+                                {errors.rating && <ErrorInput message={errors.rating.message} />}
+                                <Input id="rating" type="number" min="1" max="5" placeholder="Avaliacao" {...register("rating", { valueAsNumber: true })} />
+                            </div>
                         </div>
 
-                        <div className="relative">
-                            {errors.active && <ErrorInput message={errors.active.message} />}
-                            <Controller
-                                control={control}
-                                name="active"
-                                render={({ field }) => (
-                                    <Select value={field.value ? "active" : "inactive"} onValueChange={(value) => field.onChange(value === "active")}>
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Status" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                <SelectItem value="active">Publicado</SelectItem>
-                                                <SelectItem value="inactive">Oculto</SelectItem>
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                            />
+                        <div className="space-y-1.5">
+                            <label htmlFor="active" className="block text-sm font-medium text-foreground">
+                                Status
+                            </label>
+                            <div className="relative">
+                                {errors.active && <ErrorInput message={errors.active.message} />}
+                                <Controller
+                                    control={control}
+                                    name="active"
+                                    render={({ field }) => (
+                                        <Select value={field.value ? "active" : "inactive"} onValueChange={(value) => field.onChange(value === "active")}>
+                                            <SelectTrigger id="active" className="w-full">
+                                                <SelectValue placeholder="Status" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectGroup>
+                                                    <SelectItem value="active">Publicado</SelectItem>
+                                                    <SelectItem value="inactive">Oculto</SelectItem>
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                    )}
+                                />
+                            </div>
                         </div>
 
-                        <div className="relative md:col-span-2">
-                            {errors.message && <ErrorInput message={errors.message.message} />}
-                            <textarea
-                                id="message"
-                                className="min-h-32 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                                placeholder="Mensagem"
-                                {...register("message")}
-                            />
+                        <div className="space-y-1.5">
+                            <label htmlFor="featured" className="block text-sm font-medium text-foreground">
+                                Destaque na Home
+                            </label>
+                            <div className="relative">
+                                {errors.featured && <ErrorInput message={errors.featured.message} />}
+                                <Controller
+                                    control={control}
+                                    name="featured"
+                                    render={({ field }) => (
+                                        <Select
+                                            value={(field.value ?? false) ? "featured" : "normal"}
+                                            onValueChange={(value) => field.onChange(value === "featured")}
+                                        >
+                                            <SelectTrigger id="featured" className="w-full">
+                                                <SelectValue placeholder="Destaque" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectGroup>
+                                                    <SelectItem value="featured">Destacado na home</SelectItem>
+                                                    <SelectItem value="normal">Sem destaque</SelectItem>
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                    )}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="md:col-span-2 space-y-1.5">
+                            <label htmlFor="message" className="block text-sm font-medium text-foreground">
+                                Mensagem
+                            </label>
+                            <div className="relative">
+                                {errors.message && <ErrorInput message={errors.message.message} />}
+                                <textarea
+                                    id="message"
+                                    className="min-h-32 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                    placeholder="Mensagem"
+                                    {...register("message")}
+                                />
+                            </div>
                         </div>
                     </div>
 

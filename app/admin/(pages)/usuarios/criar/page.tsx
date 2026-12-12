@@ -97,86 +97,106 @@ const CriarUsuarioPage = () => {
                         </div>
                     )}
                     <form onSubmit={handleSubmit(onSubmit)}>
-                        <div className="grid grid-cols-2 gap-4">
-                           <div className="relative">
-                             {/* Nome */}
-                                {errors.name && (
-                                    <ErrorInput 
-                                        message={errors.name?.message}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                           <div className="space-y-1.5">
+                             <label htmlFor="nome" className="block text-sm font-medium text-foreground">
+                                 Nome
+                             </label>
+                             <div className="relative">
+                                 {/* Nome */}
+                                    {errors.name && (
+                                        <ErrorInput 
+                                            message={errors.name?.message}
+                                        />
+                                    )}
+                                    <Input
+                                        id="nome"
+                                        type="text"
+                                        placeholder="Nome"
+                                        {...register("name")}
+                                        required
                                     />
-                                )}
-                                <Input
-                                    id="nome"
-                                    type="text"
-                                    placeholder="Nome"
-                                    {...register("name")}
-                                    required
-                                />
+                             </div>
                            </div>
                             
-                            <div className="relative">
-                                {/* Email */}
-                                {errors.email && (
-                                    <ErrorInput 
-                                        message={errors.email?.message}
+                            <div className="space-y-1.5">
+                                <label htmlFor="email" className="block text-sm font-medium text-foreground">
+                                    E-mail
+                                </label>
+                                <div className="relative">
+                                    {/* Email */}
+                                    {errors.email && (
+                                        <ErrorInput 
+                                            message={errors.email?.message}
+                                        />
+                                    )}
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        placeholder="E-mail"
+                                        {...register("email")}
+                                        required
                                     />
-                                )}
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    placeholder="E-mail"
-                                    {...register("email")}
-                                    required
-                                />
+                                </div>
                             </div>
 
-                           <div className="relative">
-                                {/* Password */}
-                                {errors.password && (
-                                    <ErrorInput 
-                                        message={errors.password?.message}
+                           <div className="space-y-1.5">
+                                <label htmlFor="password" className="block text-sm font-medium text-foreground">
+                                    Senha
+                                </label>
+                                <div className="relative">
+                                    {/* Password */}
+                                    {errors.password && (
+                                        <ErrorInput 
+                                            message={errors.password?.message}
+                                        />
+                                    )}
+                                    <Input 
+                                        id="password" 
+                                        type="password" 
+                                        required 
+                                        {...register("password")}
+                                        placeholder="Senha"
                                     />
-                                )}
-                                <Input 
-                                    id="password" 
-                                    type="password" 
-                                    required 
-                                    {...register("password")}
-                                    placeholder="Senha"
-                                />
+                                </div>
                            </div>
 
-                            <div className="relative">
-                                {/* Permissao */}
-                                {errors.role && (
-                                    <ErrorInput 
-                                        message={errors.role?.message}
-                                    />
-                                )}
+                            <div className="space-y-1.5">
+                                <label htmlFor="role" className="block text-sm font-medium text-foreground">
+                                    Permissão
+                                </label>
+                                <div className="relative">
+                                    {/* Permissao */}
+                                    {errors.role && (
+                                        <ErrorInput 
+                                            message={errors.role?.message}
+                                        />
+                                    )}
 
-                                <Controller
-                                    control={control}
-                                    name="role"
-                                    render={({ field }) => (
-                                    <Select
-                                        onValueChange={field.onChange} defaultValue={field.value}
-                                        {...register("role")}
-                                        required 
-                                    >
-                                        <SelectTrigger className="w-[180px]">
-                                            <SelectValue placeholder="Permissão"/>
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                            <SelectItem value="registered">Registrado</SelectItem>
-                                            <SelectItem value="admin">Admin</SelectItem>
-                                            <SelectItem value="master">Master</SelectItem>
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                    )}>
-                                </Controller>
-                                
+                                    <Controller
+                                        control={control}
+                                        name="role"
+                                        render={({ field }) => (
+                                        <Select
+                                            onValueChange={field.onChange} defaultValue={field.value}
+                                            {...register("role")}
+                                            required 
+                                        >
+                                            <SelectTrigger id="role" className="w-full">
+                                                <SelectValue placeholder="Permissão"/>
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectGroup>
+                                                <SelectItem value="registered">Registrado</SelectItem>
+                                                <SelectItem value="admin">Admin</SelectItem>
+                                                <SelectItem value="master">Master</SelectItem>
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                        )}>
+                                    </Controller>
+                                    
+                                </div>
                             </div>
                         </div>
                         <Button disabled={isSubmitting} type="submit" variant='default' className="w-full mt-4 cursor-pointer">

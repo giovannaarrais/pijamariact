@@ -57,14 +57,18 @@ export function ProductForm({ categories, product }: ProductFormProps) {
             name: product?.name ?? "",
             description: product?.description ?? "",
             price: product ? Number(product.price) : 0,
+            pricePromotional: product?.pricePromotional ? Number(product.pricePromotional) : null,
             categoryId: product?.categoryId ?? "",
             imageUrl: product?.imageUrl ?? "",
             sizes: product?.sizes.length ? product.sizes : ["M"],
             active: product?.active ?? true,
+            stock: product?.stock ?? true,
+            restock: product?.restock ?? true,
         },
     });
 
     const selectedSizes = useWatch({ control, name: "sizes" }) ?? [];
+    const selectedStock = useWatch({ control, name: "stock" }) ?? true;
 
     function toggleSize(size: ProductSize, checked: boolean) {
         const nextSizes = checked
@@ -90,10 +94,13 @@ export function ProductForm({ categories, product }: ProductFormProps) {
                     name: "",
                     description: "",
                     price: 0,
+                    pricePromotional: null,
                     categoryId: "",
                     imageUrl: "",
                     sizes: ["M"],
                     active: true,
+                    stock: true,
+                    restock: true,
                 });
             }
 
@@ -133,65 +140,169 @@ export function ProductForm({ categories, product }: ProductFormProps) {
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
-                        <div className="relative">
-                            {errors.name && <ErrorInput message={errors.name.message} />}
-                            <Input id="name" placeholder="Nome" {...register("name")} />
+                        <div className="space-y-1.5">
+                            <label htmlFor="name" className="block text-sm font-medium text-foreground">
+                                Nome
+                            </label>
+                            <div className="relative">
+                                {errors.name && <ErrorInput message={errors.name.message} />}
+                                <Input id="name" placeholder="Nome" {...register("name")} />
+                            </div>
                         </div>
 
-                        <div className="relative">
-                            {errors.price && <ErrorInput message={errors.price.message} />}
-                            <Input id="price" type="number" step="0.01" placeholder="Valor" {...register("price", { valueAsNumber: true })} />
+                        <div className="space-y-1.5">
+                            <label htmlFor="price" className="block text-sm font-medium text-foreground">
+                                Valor (R$)
+                            </label>
+                            <div className="relative">
+                                {errors.price && <ErrorInput message={errors.price.message} />}
+                                <Input id="price" type="number" step="0.01" placeholder="Valor" {...register("price", { valueAsNumber: true })} />
+                            </div>
                         </div>
 
-                        <div className="relative">
-                            {errors.categoryId && <ErrorInput message={errors.categoryId.message} />}
-                            <Controller
-                                control={control}
-                                name="categoryId"
-                                render={({ field }) => (
-                                    <Select value={field.value} onValueChange={field.onChange}>
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Categoria do produto" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                {categories.map((category) => (
-                                                    <SelectItem key={category.id} value={category.id}>
-                                                        {category.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                            />
+                        <div className="space-y-1.5">
+                            <label htmlFor="pricePromotional" className="block text-sm font-medium text-foreground">
+                                Valor promocional (opcional)
+                            </label>
+                            <div className="relative">
+                                {errors.pricePromotional && <ErrorInput message={errors.pricePromotional.message} />}
+                                <Input
+                                    id="pricePromotional"
+                                    type="number"
+                                    step="0.01"
+                                    placeholder="Valor promocional (opcional)"
+                                    {...register("pricePromotional", {
+                                        setValueAs: (value) =>
+                                            value === "" || value === null || value === undefined
+                                                ? null
+                                                : Number(value),
+                                    })}
+                                />
+                            </div>
                         </div>
 
-                        <div className="relative">
-                            {errors.active && <ErrorInput message={errors.active.message} />}
-                            <Controller
-                                control={control}
-                                name="active"
-                                render={({ field }) => (
-                                    <Select
-                                        value={field.value ? "active" : "inactive"}
-                                        onValueChange={(value) => field.onChange(value === "active")}
-                                    >
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Status" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                <SelectItem value="active">Ativo</SelectItem>
-                                                <SelectItem value="inactive">Inativo</SelectItem>
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                            />
+                        <div className="space-y-1.5">
+                            <label htmlFor="categoryId" className="block text-sm font-medium text-foreground">
+                                Categoria
+                            </label>
+                            <div className="relative">
+                                {errors.categoryId && <ErrorInput message={errors.categoryId.message} />}
+                                <Controller
+                                    control={control}
+                                    name="categoryId"
+                                    render={({ field }) => (
+                                        <Select value={field.value} onValueChange={field.onChange}>
+                                            <SelectTrigger id="categoryId" className="w-full">
+                                                <SelectValue placeholder="Categoria do produto" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectGroup>
+                                                    {categories.map((category) => (
+                                                        <SelectItem key={category.id} value={category.id}>
+                                                            {category.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                    )}
+                                />
+                            </div>
                         </div>
 
-                        <div className="relative md:col-span-2">
+                        <div className="space-y-1.5">
+                            <label htmlFor="active" className="block text-sm font-medium text-foreground">
+                                Status
+                            </label>
+                            <div className="relative">
+                                {errors.active && <ErrorInput message={errors.active.message} />}
+                                <Controller
+                                    control={control}
+                                    name="active"
+                                    render={({ field }) => (
+                                        <Select
+                                            value={field.value ? "active" : "inactive"}
+                                            onValueChange={(value) => field.onChange(value === "active")}
+                                        >
+                                            <SelectTrigger id="active" className="w-full">
+                                                <SelectValue placeholder="Status" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectGroup>
+                                                    <SelectItem value="active">Ativo</SelectItem>
+                                                    <SelectItem value="inactive">Inativo</SelectItem>
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                    )}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label htmlFor="stock" className="block text-sm font-medium text-foreground">
+                                Estoque
+                            </label>
+                            <div className="relative">
+                                {errors.stock && <ErrorInput message={errors.stock.message} />}
+                                <Controller
+                                    control={control}
+                                    name="stock"
+                                    render={({ field }) => (
+                                        <Select
+                                            value={(field.value ?? true) ? "in_stock" : "out_of_stock"}
+                                            onValueChange={(value) => field.onChange(value === "in_stock")}
+                                        >
+                                            <SelectTrigger id="stock" className="w-full">
+                                                <SelectValue placeholder="Estoque" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectGroup>
+                                                    <SelectItem value="in_stock">Em estoque</SelectItem>
+                                                    <SelectItem value="out_of_stock">Sem estoque</SelectItem>
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                    )}
+                                />
+                            </div>
+                        </div>
+
+                        {!selectedStock && (
+                            <div className="space-y-1.5">
+                                <label htmlFor="restock" className="block text-sm font-medium text-foreground">
+                                    Reposição
+                                </label>
+                                <div className="relative">
+                                    {errors.restock && <ErrorInput message={errors.restock.message} />}
+                                    <Controller
+                                        control={control}
+                                        name="restock"
+                                        render={({ field }) => (
+                                            <Select
+                                                value={(field.value ?? true) ? "yes" : "no"}
+                                                onValueChange={(value) => field.onChange(value === "yes")}
+                                            >
+                                                <SelectTrigger id="restock" className="w-full">
+                                                    <SelectValue placeholder="Reposição" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectGroup>
+                                                        <SelectItem value="yes">Em breve reposição</SelectItem>
+                                                        <SelectItem value="no">Sem reposição</SelectItem>
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
+                                        )}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="relative md:col-span-2 space-y-1.5">
+                            <label className="block text-sm font-medium text-foreground">
+                                Imagens do produto
+                            </label>
                             {errors.imageUrl && <ErrorInput message={errors.imageUrl.message} />}
                             <div className="flex gap-2 mb-3">
                                 <Button type="button" onClick={() => setModalImages(true)}>
@@ -247,29 +358,39 @@ export function ProductForm({ categories, product }: ProductFormProps) {
                             </AlertDialog>
                         )}
 
-                        <div className="relative md:col-span-2">
-                            {errors.description && <ErrorInput message={errors.description.message} />}
-                            <textarea
-                                id="description"
-                                className="min-h-28 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                                placeholder="Descricao"
-                                {...register("description")}
-                            />
+                        <div className="md:col-span-2 space-y-1.5">
+                            <label htmlFor="description" className="block text-sm font-medium text-foreground">
+                                Descrição
+                            </label>
+                            <div className="relative">
+                                {errors.description && <ErrorInput message={errors.description.message} />}
+                                <textarea
+                                    id="description"
+                                    className="min-h-28 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                    placeholder="Descricao"
+                                    {...register("description")}
+                                />
+                            </div>
                         </div>
 
-                        <div className="relative md:col-span-2">
-                            {errors.sizes && <ErrorInput message={errors.sizes.message} />}
-                            <div className="grid gap-2 rounded-md border p-3 sm:grid-cols-5">
-                                {sizeOptions.map((size) => (
-                                    <label key={size} className="flex items-center justify-center gap-2 rounded-md border bg-background px-3 py-2 text-sm">
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedSizes.includes(size)}
-                                            onChange={(event) => toggleSize(size, event.target.checked)}
-                                        />
-                                        {size}
-                                    </label>
-                                ))}
+                        <div className="md:col-span-2 space-y-1.5">
+                            <label className="block text-sm font-medium text-foreground">
+                                Tamanhos disponíveis
+                            </label>
+                            <div className="relative">
+                                {errors.sizes && <ErrorInput message={errors.sizes.message} />}
+                                <div className="grid gap-2 rounded-md border p-3 sm:grid-cols-5">
+                                    {sizeOptions.map((size) => (
+                                        <label key={size} className="flex items-center justify-center gap-2 rounded-md border bg-background px-3 py-2 text-sm">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedSizes.includes(size)}
+                                                onChange={(event) => toggleSize(size, event.target.checked)}
+                                            />
+                                            {size}
+                                        </label>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </div>

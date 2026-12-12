@@ -1,6 +1,6 @@
 'server-only'
 
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { feedbacksTable } from "@/db/schema";
@@ -11,6 +11,14 @@ type FeedbackPayload = Omit<NewFeedback, "id" | "createdAt" | "updatedAt">;
 
 export async function getFeedbacks() {
     return db.select().from(feedbacksTable).orderBy(desc(feedbacksTable.createdAt));
+}
+
+export async function getFeaturedFeedbacks() {
+    return db
+        .select()
+        .from(feedbacksTable)
+        .where(and(eq(feedbacksTable.active, true), eq(feedbacksTable.featured, true)))
+        .orderBy(desc(feedbacksTable.createdAt));
 }
 
 export async function getFeedbackById(id: string) {
@@ -26,6 +34,7 @@ export async function createFeedback(data: FeedbackPayload) {
             message: data.message,
             rating: data.rating,
             active: data.active,
+            featured: data.featured ?? false,
         })
         .returning();
 
@@ -40,6 +49,7 @@ export async function updateFeedback(id: string, data: FeedbackPayload) {
             message: data.message,
             rating: data.rating,
             active: data.active,
+            featured: data.featured ?? false,
             updatedAt: new Date(),
         })
         .where(eq(feedbacksTable.id, id))

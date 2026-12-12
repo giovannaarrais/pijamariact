@@ -23,6 +23,7 @@ import {
 import { Button } from "@/app/components/ui/button";
 
 import type { Category, ProductWithCategory } from "@/app/types/catalog";
+import { getPromotionInfo } from "@/utils/formatPrice";
 import { imagesSeparated } from "@/utils/imagesSeparated";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -80,8 +81,10 @@ export function ProductsTable({ products, categories }: ProductsTableProps) {
             {filteredProducts.length > 0 ? (
                 <TableComponent
                     title="Lista de Produtos Cadastrados"
-                    tableHeads={["Nº", "Produto", "Categoria", "Tamanhos", "Imagens", "Valor", "Status", "Ações"]}
-                    tableRows={filteredProducts.map((product, index) => [
+                    tableHeads={["Nº", "Produto", "Categoria", "Tamanhos", "Imagens", "Valor", "Promocional", "Status", "Estoque", "Ações"]}
+                    tableRows={filteredProducts.map((product, index) => {
+                        const promo = getPromotionInfo(product.price, product.pricePromotional);
+                        return [
                         index + 1,
                         product.name,
                         product.category.name,
@@ -107,12 +110,40 @@ export function ProductsTable({ products, categories }: ProductsTableProps) {
                             "-"
                         ),
                         formatPrice(product.price),
+                        promo.hasPromotion && promo.promotionalPrice !== null ? (
+                            <div key={`${product.id}-promo`} className="flex items-center gap-1.5 whitespace-nowrap">
+                                <span className="font-medium text-emerald-700">
+                                    {formatPrice(String(promo.promotionalPrice))}
+                                </span>
+                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                                    -{promo.discountPercentage}%
+                                </span>
+                            </div>
+                        ) : (
+                            "-"
+                        ),
                         <span
                             key={`${product.id}-status`}
                             className={`rounded-full px-2 py-1 text-xs font-medium ${product.active ? "bg-green-100 text-green-700" : "bg-zinc-100 text-zinc-600"}`}
                         >
                             {product.active ? "Ativo" : "Inativo"}
                         </span>,
+                        <div key={`${product.id}-stock`} className="flex flex-col items-start gap-1">
+                            <span
+                                className={`rounded-full px-2 py-1 text-xs font-medium whitespace-nowrap ${
+                                    product.stock
+                                        ? "bg-green-100 text-green-700"
+                                        : "bg-red-100 text-red-700"
+                                }`}
+                            >
+                                {product.stock ? "Em estoque" : "Sem estoque"}
+                            </span>
+                            {!product.stock && product.restock && (
+                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 whitespace-nowrap">
+                                    Em breve reposição
+                                </span>
+                            )}
+                        </div>,
                         <div className="flex gap-2" key={`${product.id}-actions`}>
                             <Button asChild size="icon" className="cursor-pointer">
                                 <Link href={`/admin/produtos/${product.id}/editar`} aria-label={`Editar ${product.name}`}>
@@ -146,7 +177,8 @@ export function ProductsTable({ products, categories }: ProductsTableProps) {
                                 </AlertDialogContent>
                             </AlertDialog>
                         </div>,
-                    ])}
+                    ];
+                    })}
                 />
             ): (
                 <AlertEmptyData

@@ -32,6 +32,7 @@ export async function createFeedbackAction(data: FeedbackFormSchema): Promise<Ac
         const feedback = await createFeedback(values);
 
         revalidatePath("/admin/feedbacks");
+        revalidatePath("/");
 
         return {
             success: true,
@@ -63,6 +64,7 @@ export async function updateFeedbackAction(data: FeedbackUpdateSchema): Promise<
 
         revalidatePath("/admin/feedbacks");
         revalidatePath(`/admin/feedbacks/${values.id}/editar`);
+        revalidatePath("/");
 
         return {
             success: true,
@@ -92,6 +94,7 @@ export async function deleteFeedbackAction(id: string): Promise<ActionResult> {
         }
 
         revalidatePath("/admin/feedbacks");
+        revalidatePath("/");
 
         return {
             success: true,

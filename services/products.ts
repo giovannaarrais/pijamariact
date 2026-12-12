@@ -7,8 +7,9 @@ import { productSizesTable, productsTable } from "@/db/schema";
 
 import type { NewProduct, ProductSize, ProductWithCategory } from "@/app/types/catalog";
 
-interface ProductPayload extends Omit<NewProduct, "id" | "price"> {
+interface ProductPayload extends Omit<NewProduct, "id" | "price" | "pricePromotional"> {
     price: number;
+    pricePromotional?: number | null;
     sizes: ProductSize[];
 }
 
@@ -70,9 +71,12 @@ export async function createProduct(data: ProductPayload) {
                 name: data.name,
                 description: data.description || null,
                 price: data.price.toString(),
+                pricePromotional: data.pricePromotional ? data.pricePromotional.toString() : null,
                 categoryId: data.categoryId,
                 imageUrl: data.imageUrl || null,
                 active: data.active,
+                stock: data.stock ?? true,
+                restock: data.restock ?? true,
             })
             .returning();
 
@@ -97,9 +101,12 @@ export async function updateProduct(id: string, data: ProductPayload) {
                 name: data.name,
                 description: data.description || null,
                 price: data.price.toString(),
+                pricePromotional: data.pricePromotional ? data.pricePromotional.toString() : null,
                 categoryId: data.categoryId,
                 imageUrl: data.imageUrl || null,
                 active: data.active,
+                stock: data.stock ?? true,
+                restock: data.restock ?? true,
                 updatedAt: new Date(),
             })
             .where(eq(productsTable.id, id))

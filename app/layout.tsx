@@ -13,6 +13,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-br">
+      <head>  
+        <link rel="icon" type="image/png" href="../public/favicon.png" />
+      </head>
       <body className="antialiased">{children}</body>
     </html>
   );

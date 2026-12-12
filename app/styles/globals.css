@@ -60,7 +60,8 @@
   --card-foreground: oklch(0.272 0.013 229.478);
   --popover: oklch(1 0 89.876);
   --popover-foreground: oklch(0.272 0.013 229.478);
-  --primary: oklch(0.845 0.076 182.829);
+  --primary: #93ddd0;
+  --primary-dark: #58b6a5;
   --primary-foreground: oklch(0.272 0.013 229.478);
   --secondary: oklch(0.913 0.017 5.931);
   --secondary-foreground: oklch(0.272 0.013 229.478);

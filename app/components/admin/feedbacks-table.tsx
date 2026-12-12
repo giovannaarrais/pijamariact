@@ -76,7 +76,7 @@ export function FeedbacksTable({ feedbacks }: FeedbacksTableProps) {
 
             <TableComponent
                 title="Lista de Feedbacks Cadastrados"
-                tableHeads={["Nº", "Cliente", "Avaliacao", "Mensagem", "Status", "Criado em", "Ações"]}
+                tableHeads={["Nº", "Cliente", "Avaliacao", "Mensagem", "Status", "Destaque", "Criado em", "Ações"]}
                 tableRows={feedbacks.map((feedback, index) => [
                     index + 1,
                     feedback.name,
@@ -89,6 +89,12 @@ export function FeedbacksTable({ feedbacks }: FeedbacksTableProps) {
                         className={`rounded-full px-2 py-1 text-xs font-medium ${feedback.active ? "bg-green-100 text-green-700" : "bg-zinc-100 text-zinc-600"}`}
                     >
                         {feedback.active ? "Publicado" : "Oculto"}
+                    </span>,
+                    <span
+                        key={`${feedback.id}-featured`}
+                        className={`rounded-full px-2 py-1 text-xs font-medium whitespace-nowrap ${feedback.featured ? "bg-amber-100 text-amber-800" : "bg-zinc-100 text-zinc-600"}`}
+                    >
+                        {feedback.featured ? "Em destaque" : "Sem destaque"}
                     </span>,
                     formatDate(feedback.createdAt),
                     <div className="flex gap-2" key={`${feedback.id}-actions`}>

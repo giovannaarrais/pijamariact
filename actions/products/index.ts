@@ -33,6 +33,8 @@ export async function createProductAction(data: ProductFormSchema): Promise<Acti
         const product = await createProduct(values);
 
         revalidatePath("/admin/produtos");
+        revalidatePath("/");
+        revalidatePath("/catalogo");
 
         return {
             success: true,
@@ -64,6 +66,9 @@ export async function updateProductAction(data: ProductUpdateSchema): Promise<Ac
 
         revalidatePath("/admin/produtos");
         revalidatePath(`/admin/produtos/${values.id}/editar`);
+        revalidatePath("/");
+        revalidatePath("/catalogo");
+        revalidatePath(`/catalogo/${values.id}`);
 
         return {
             success: true,
@@ -93,6 +98,9 @@ export async function deleteProductAction(id: string): Promise<ActionResult> {
         }
 
         revalidatePath("/admin/produtos");
+        revalidatePath("/");
+        revalidatePath("/catalogo");
+        revalidatePath(`/catalogo/${id}`);
 
         return {
             success: true,

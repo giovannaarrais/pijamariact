@@ -1,10 +1,24 @@
 'use client'
 
 import { ProductWithCategory } from "@/app/types/catalog";
-import { formatPrice } from "@/utils/formatPrice";
+import { formatPrice, getPromotionInfo } from "@/utils/formatPrice";
 import { imagesSeparated } from "@/utils/imagesSeparated";
 import { motion } from "framer-motion";
-import { MessageCircle, Tag, Ruler, Package, CheckCircle, XCircle } from "lucide-react";
+import {
+    CheckCircle,
+    ChevronRight,
+    Clock,
+    CreditCard,
+    FileText,
+    MessageCircle,
+    Package,
+    ShieldCheck,
+    Shirt,
+    ShoppingBag,
+    Sparkles,
+    Truck,
+    XCircle,
+} from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -23,6 +37,10 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
     const images = imagesSeparated(product.imageUrl);
     const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
     const [activeIndex, setActiveIndex] = useState(0);
+    const { hasPromotion, promotionalPrice, discountPercentage } = getPromotionInfo(
+        product.price,
+        product.pricePromotional
+    );
 
     const message = `Olá! Vi o produto *${product.name}* no catálogo e gostaria de saber mais!`;
     // 984940710
@@ -34,169 +52,204 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
     );
 
     return (
-        <div className="flex flex-col lg:flex-row gap-10 xl:gap-16">
-            {/* ───── Galeria de imagens ───── */}
-            <motion.div
-                className="lg:w-1/2 flex flex-col gap-3"
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5 }}
-            >
-                {/* Imagem principal */}
-                <div className="relative aspect-square rounded-2xl overflow-hidden bg-card shadow-md">
-                    {images.length > 0 ? (
+        <div className="">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                {/* ───── Galeria de imagens (thumbnails à esquerda no desktop) ───── */}
+                <motion.div
+                    className="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-3.5 items-start"
+                    initial={{ opacity: 0, x: -30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.5 }}
+                >
+                    {/* Thumbnails */}
+                    {images.length > 1 && (
                         <Swiper
-                            modules={[Navigation, Thumbs]}
-                            navigation
-                            thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
-                            loop={images.length > 1}
-                            speed={600}
-                            onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
-                            className="h-full w-full"
+                            modules={[FreeMode, Thumbs]}
+                            onSwiper={setThumbsSwiper}
+                            spaceBetween={10}
+                            slidesPerView={Math.min(images.length, 4)}
+                            freeMode
+                            watchSlidesProgress
+                            className="w-full sm:w-20 md:w-24 shrink-0 sm:max-h-[520px] sm:overflow-y-auto sm:[&_.swiper-wrapper]:!flex-col sm:[&_.swiper-wrapper]:gap-3 sm:[&_.swiper-wrapper]:!transform-none sm:[&_.swiper-slide]:!w-full sm:[&_.swiper-slide]:!mr-0"
                         >
                             {images.map((img, i) => (
                                 <SwiperSlide key={i}>
-                                    <Image
-                                        src={img}
-                                        alt={`${product.name} - imagem ${i + 1}`}
-                                        fill
-                                        className="object-cover"
-                                        priority={i === 0}
-                                        sizes="(max-width: 1024px) 100vw, 50vw"
-                                    />
+                                    <div
+                                        className={`relative aspect-square rounded-xl overflow-hidden cursor-pointer border-2 bg-card transition-all duration-300 ${
+                                            activeIndex === i
+                                                ? "border-primary shadow-sm opacity-100 ring-2 ring-primary/25"
+                                                : "border-border opacity-65 hover:opacity-95 hover:border-primary/50"
+                                        }`}
+                                    >
+                                        <Image
+                                            src={img}
+                                            alt={`Miniatura ${i + 1}`}
+                                            fill
+                                            className="object-cover"
+                                            sizes="100px"
+                                        />
+                                    </div>
                                 </SwiperSlide>
                             ))}
                         </Swiper>
-                    ) : (
-                        <div className="flex items-center justify-center h-full bg-muted">
-                            <Package size={64} className="text-muted-foreground opacity-40" />
-                        </div>
                     )}
-                </div>
 
-                {/* Thumbnails */}
-                {images.length > 1 && (
-                    <Swiper
-                        modules={[FreeMode, Thumbs]}
-                        onSwiper={setThumbsSwiper}
-                        spaceBetween={10}
-                        slidesPerView={Math.min(images.length, 5)}
-                        freeMode
-                        watchSlidesProgress
-                        className="w-full"
-                    >
-                        {images.map((img, i) => (
-                            <SwiperSlide key={i}>
-                                <div
-                                    className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all duration-300 ${
-                                        activeIndex === i
-                                            ? "border-primary opacity-100"
-                                            : "border-transparent opacity-60 hover:opacity-80"
-                                    }`}
-                                >
-                                    <Image
-                                        src={img}
-                                        alt={`Miniatura ${i + 1}`}
-                                        fill
-                                        className="object-cover"
-                                        sizes="100px"
-                                    />
+                    {/* Imagem principal */}
+                    <div className="relative w-full flex-1 aspect-square sm:aspect-[4/5] rounded-2xl overflow-hidden bg-card border border-border shadow-md">
+                        {images.length > 0 ? (
+                            <Swiper
+                                modules={[Navigation, Thumbs]}
+                                navigation
+                                thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
+                                loop={images.length > 1}
+                                speed={600}
+                                onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
+                                className="h-full w-full"
+                            >
+                                {images.map((img, i) => (
+                                    <SwiperSlide key={i}>
+                                        <Image
+                                            src={img}
+                                            alt={`${product.name} - imagem ${i + 1}`}
+                                            fill
+                                            className="object-cover"
+                                            priority={i === 0}
+                                            sizes="(max-width: 1024px) 100vw, 45vw"
+                                        />
+                                    </SwiperSlide>
+                                ))}
+                            </Swiper>
+                        ) : (
+                            <div className="flex items-center justify-center h-full bg-muted">
+                                <Package size={64} className="text-muted-foreground opacity-40" />
+                            </div>
+                        )}
+                    </div>
+                </motion.div>
+
+                {/* ───── Informações do produto ───── */}
+                <motion.div
+                    className="lg:col-span-6 flex flex-col gap-5"
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.5, delay: 0.1 }}
+                >
+                    {/* Categoria + status */}
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-body tracking-widest uppercase bg-primary/20 text-foreground border border-primary/35 px-3.5 py-1.5 rounded-full font-semibold">
+                                <Shirt size={13} className="text-foreground" />
+                                {product.category.name}
+                            </span>
+                        </div>
+
+                        {product.active && product.stock ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-body font-medium text-foreground bg-card border border-primary/50 px-3.5 py-1.5 rounded-full shadow-2xs">
+                                <CheckCircle size={13} className="text-primary" />
+                                Disponível
+                            </span>
+                        ) : (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-body font-medium text-destructive bg-destructive/10 border border-destructive/30 px-3.5 py-1.5 rounded-full">
+                                <XCircle size={13} />
+                                {!product.stock ? "Sem estoque" : "Indisponível"}
+                            </span>
+                        )}
+                    </div>
+
+                    {/* Nome */}
+                    <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold text-foreground leading-tight">
+                        {product.name}
+                    </h1>
+
+                    {/* Preço */}
+                    <div className="flex flex-col gap-2">
+                        {hasPromotion && promotionalPrice !== null ? (
+                            <div className="flex flex-col gap-1">
+                                <div className="flex items-center gap-2.5 flex-wrap">
+                                    <span className="text-lg sm:text-xl line-through text-muted-foreground/70">
+                                        {formatPrice(product.price)}
+                                    </span>
+                                    <span className="font-body text-xs font-bold bg-primary/25 text-foreground border border-primary/40 px-2.5 py-0.5 rounded-full">
+                                        -{discountPercentage}%
+                                    </span>
                                 </div>
-                            </SwiperSlide>
-                        ))}
-                    </Swiper>
-                )}
-            </motion.div>
-
-            {/* ───── Informações do produto ───── */}
-            <motion.div
-                className="lg:w-1/2 flex flex-col gap-6"
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-            >
-                {/* Categoria + status */}
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-body tracking-widest uppercase text-primary font-semibold">
-                        <Tag size={13} />
-                        {product.category.name}
-                    </span>
-                    {product.active ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-body text-emerald-600 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-                            <CheckCircle size={12} />
-                            Disponível
-                        </span>
-                    ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-body text-red-500 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full">
-                            <XCircle size={12} />
-                            Indisponível
-                        </span>
-                    )}
-                </div>
-
-                {/* Nome */}
-                <h1 className="font-heading text-3xl sm:text-4xl text-foreground leading-tight">
-                    {product.name}
-                </h1>
-
-                {/* Preço */}
-                <div className="inline-block">
-                    <span className="font-heading text-4xl text-primary font-bold">
-                        {formatPrice(product.price)}
-                    </span>
-                </div>
-
-                {/* Divisor */}
-                <hr className="border-border" />
-
-                {/* Descrição */}
-                {product.description && (
-                    <div className="space-y-2">
-                        <p className="font-body text-sm uppercase tracking-widest text-muted-foreground font-semibold">
-                            Descrição
-                        </p>
-                        <p className="font-body text-foreground/80 leading-relaxed">
-                            {product.description}
-                        </p>
-                    </div>
-                )}
-
-                {/* Tamanhos */}
-                {sortedSizes.length > 0 && (
-                    <div className="space-y-3">
-                        <p className="font-body text-sm uppercase tracking-widest text-muted-foreground font-semibold flex items-center gap-2">
-                            <Ruler size={14} />
-                            Tamanhos disponíveis
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            {sortedSizes.map((size) => (
-                                <span
-                                    key={size}
-                                    className="font-body text-sm font-semibold uppercase px-4 py-2 rounded-full bg-secondary text-secondary-foreground border border-border hover:bg-primary hover:text-white hover:border-primary transition-colors duration-200 cursor-default"
-                                >
-                                    {size}
+                                <span className="text-4xl sm:text-5xl text-primary font-bold tracking-tight">
+                                    {formatPrice(promotionalPrice)}
                                 </span>
-                            ))}
-                        </div>
+                            </div>
+                        ) : (
+                            <span className="text-4xl sm:text-5xl text-primary font-bold tracking-tight">
+                                {formatPrice(product.price)}
+                            </span>
+                        )}
+                        <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-body text-muted-foreground">
+                            <MessageCircle size={15} className="text-primary shrink-0" />
+                            Atendimento personalizado via WhatsApp
+                        </span>
                     </div>
-                )}
 
-                {/* CTA WhatsApp */}
-                <div className="pt-2">
-                    <a
-                        href={whatsappLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex w-full sm:w-auto items-center justify-center gap-2.5 bg-primary text-white font-body font-semibold text-sm uppercase tracking-wider px-8 py-4 rounded-full hover:opacity-85 active:scale-95 transition-all duration-200 shadow-md hover:shadow-lg"
-                    >
-                        <MessageCircle size={18} />
-                        Quero este produto
-                    </a>
-                    <p className="text-xs text-muted-foreground font-body mt-3">
-                        Atendimento via WhatsApp · Resposta rápida
-                    </p>
-                </div>
-            </motion.div>
+                    {/* Aviso de reposição */}
+                    {!product.stock && product.restock && (
+                        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-secondary bg-secondary/60 px-4 py-2 text-xs sm:text-sm font-body font-medium text-secondary-foreground">
+                            <Clock size={15} />
+                            Em breve reposição
+                        </div>
+                    )}
+
+                    {/* Divisor */}
+                    <hr className="border-border" />
+
+                    {/* Descrição */}
+                    {product.description && (
+                        <div className="space-y-2.5">
+                            <div className="flex items-center gap-2.5">
+                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary/25 text-foreground">
+                                    <FileText size={14} />
+                                </span>
+                                <p className="font-body text-sm font-semibold text-foreground">
+                                    Descrição
+                                </p>
+                            </div>
+                            <p className="font-body text-sm sm:text-base text-muted-foreground leading-relaxed">
+                                {product.description}
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Tamanhos */}
+                    {sortedSizes.length > 0 && (
+                        <div className="space-y-3 pt-1">
+                            <p className="font-body text-sm font-semibold text-foreground flex items-center gap-2">
+                                <Shirt size={16} className="text-primary" />
+                                Tamanhos disponíveis
+                            </p>
+                            <div className="flex flex-wrap gap-2.5">
+                                {sortedSizes.map((size) => (
+                                    <span
+                                        key={size}
+                                        className="font-body text-sm font-semibold uppercase min-w-12 text-center px-5 py-2 rounded-full bg-card text-foreground border border-primary/45 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors duration-200 cursor-default shadow-2xs"
+                                    >
+                                        {size}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* CTA WhatsApp */}
+                    <div className="pt-2 space-y-4">
+                        <a
+                            href={whatsappLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex w-full items-center justify-center gap-3 bg-primary text-primary-foreground font-body font-bold text-sm uppercase tracking-wider px-8 py-4 rounded-full hover:opacity-90 active:scale-[0.99] transition-all duration-200 shadow-md hover:shadow-lg"
+                        >
+                            Quero este produto
+                            <ShoppingBag size={18} />
+                        </a>
+                    </div>
+                </motion.div>
+            </div>
         </div>
     );
 }

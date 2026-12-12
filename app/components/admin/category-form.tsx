@@ -116,17 +116,30 @@ export function CategoryForm({ category }: CategoryFormProps) {
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
-                        <div className="relative">
-                            {errors.name && <ErrorInput message={errors.name.message} />}
-                            <Input id="name" placeholder="Nome" {...register("name")} />
+                        <div className="space-y-1.5">
+                            <label htmlFor="name" className="block text-sm font-medium text-foreground">
+                                Nome
+                            </label>
+                            <div className="relative">
+                                {errors.name && <ErrorInput message={errors.name.message} />}
+                                <Input id="name" placeholder="Nome" {...register("name")} />
+                            </div>
                         </div>
 
-                        <div className="relative">
-                            {errors.slug && <ErrorInput message={errors.slug.message} />}
-                            <Input id="slug" placeholder="Slug automatico se vazio" {...register("slug")} />
+                        <div className="space-y-1.5">
+                            <label htmlFor="slug" className="block text-sm font-medium text-foreground">
+                                Slug
+                            </label>
+                            <div className="relative">
+                                {errors.slug && <ErrorInput message={errors.slug.message} />}
+                                <Input id="slug" placeholder="Slug automatico se vazio" {...register("slug")} />
+                            </div>
                         </div>
 
-                        <div className="relative md:col-span-2">
+                        <div className="relative md:col-span-2 space-y-1.5">
+                            <label className="block text-sm font-medium text-foreground">
+                                Imagens da categoria
+                            </label>
                             {errors.imageUrl && <ErrorInput message={errors.imageUrl.message} />}
                              <div className="flex gap-2 mb-3">
                                 <Button type="button" onClick={() => setModalImages(true)}>
@@ -183,38 +196,48 @@ export function CategoryForm({ category }: CategoryFormProps) {
                         )}
                     </div>
 
-                        <div className="relative md:col-span-2">
-                            {errors.description && <ErrorInput message={errors.description.message} />}
-                            <textarea
-                                id="description"
-                                className="min-h-28 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                                placeholder="Descricao"
-                                {...register("description")}
-                            />
+                        <div className="md:col-span-2 space-y-1.5">
+                            <label htmlFor="description" className="block text-sm font-medium text-foreground">
+                                Descrição
+                            </label>
+                            <div className="relative">
+                                {errors.description && <ErrorInput message={errors.description.message} />}
+                                <textarea
+                                    id="description"
+                                    className="min-h-28 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                    placeholder="Descricao"
+                                    {...register("description")}
+                                />
+                            </div>
                         </div>
 
-                        <div className="relative">
-                            {errors.active && <ErrorInput message={errors.active.message} />}
-                            <Controller
-                                control={control}
-                                name="active"
-                                render={({ field }) => (
-                                    <Select
-                                        value={field.value ? "active" : "inactive"}
-                                        onValueChange={(value) => field.onChange(value === "active")}
-                                    >
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Status" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                <SelectItem value="active">Ativa</SelectItem>
-                                                <SelectItem value="inactive">Inativa</SelectItem>
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                            />
+                        <div className="space-y-1.5">
+                            <label htmlFor="active" className="block text-sm font-medium text-foreground">
+                                Status
+                            </label>
+                            <div className="relative">
+                                {errors.active && <ErrorInput message={errors.active.message} />}
+                                <Controller
+                                    control={control}
+                                    name="active"
+                                    render={({ field }) => (
+                                        <Select
+                                            value={field.value ? "active" : "inactive"}
+                                            onValueChange={(value) => field.onChange(value === "active")}
+                                        >
+                                            <SelectTrigger id="active" className="w-full">
+                                                <SelectValue placeholder="Status" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectGroup>
+                                                    <SelectItem value="active">Ativa</SelectItem>
+                                                    <SelectItem value="inactive">Inativa</SelectItem>
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                    )}
+                                />
+                            </div>
                         </div>
 
                     <Button disabled={isSubmitting} type="submit" className="w-full cursor-pointer">

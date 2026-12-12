@@ -6,7 +6,7 @@ import Hero from "../components/public/home/Hero";
 import InstagramFeed from "../components/public/home/InstagramFeed";
 import Testimonials from "../components/public/home/Testimonials";
 import { listActiveProducts } from "@/data/products/get";
-import { listFeedbacks } from "@/data/feedbacks/get";
+import { listFeaturedFeedbacks } from "@/data/feedbacks/get";
 import Products from "../components/public/products/Products";
 
 export default async function Home() {
@@ -14,10 +14,9 @@ export default async function Home() {
   const [products, categories, testimonials] = await Promise.all([
     listActiveProducts(5),
     listActiveCategories(),
-    listFeedbacks()
+    listFeaturedFeedbacks()
   ]);
 
-  console.log("PRODUTOS", products)
 
   return (
     <div className="">
