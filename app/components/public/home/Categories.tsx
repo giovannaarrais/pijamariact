@@ -36,7 +36,7 @@ const Categories = ({categories}: CategoriesProps) => {
           <div className="w-16 h-0.5 bg-primary mx-auto" />
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {categories.map((cat, i) => {
             if(!cat.imageUrl || cat.imageUrl.length <= 0) return;
 

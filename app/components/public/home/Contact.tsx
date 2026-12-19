@@ -7,14 +7,14 @@ import Link from "next/link";
 
 const Contact = () => {
   return (
-    <section id="contato" className="py-8 bg-primary/20">
+    <section id="contato" className="py-8 px-2 bg-primary/20">
       <div className="max-w-5xl mx-auto text-center ">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex gap-10 items-center justify-between flex-wrap"
+          className="flex gap-10 items-center justify-between md:flex-row flex-col"
         >
           
          <div>

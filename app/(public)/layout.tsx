@@ -15,7 +15,7 @@ export default function PublicLayout({
   return (
     <>
       <Header />
-      <main className="py-20">
+      <main className="sm:py-20 py-10 pt-15">
         {children}
       </main>
       <Footer />

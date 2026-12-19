@@ -31,9 +31,9 @@ const Products = ({ products }: ProductsGridProps) => {
 
   return (
     <section id="catalogo" className="py-20 px-4 bg-primary/10">
-      <div className="px-10">
+      <div className="sm:px-10">
         <motion.div
-          className="text-center mb-14"
+          className="text-center sm:mb-14 mb-3"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
